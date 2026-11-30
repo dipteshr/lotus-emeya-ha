@@ -1,0 +1,119 @@
+views:
+  - title: Emeya Demo
+    path: emeya-demo
+    icon: mdi:car-electric
+    type: masonry
+    cards:
+      - type: markdown
+        content: |
+          # LOTUS · EMEYA
+          **DEMO MODE — no real vehicle or Ohme commands.**
+          {% if is_state('input_boolean.emeya_demo_locked','on') %} Locked {% else %} Unlocked {% endif %} · {{ states('input_select.emeya_demo_location') }} · {{ states('sensor.emeya_demo_charging_status') }}
+      - type: gauge
+        entity: input_number.emeya_demo_battery
+        name: Battery charge
+        min: 0
+        max: 100
+        needle: true
+        severity:
+          green: 50
+          yellow: 20
+          red: 0
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: tile
+            entity: sensor.emeya_demo_range
+            name: Remaining range
+          - type: tile
+            entity: input_number.emeya_demo_odometer
+            name: Mileage
+            tap_action:
+              action: more-info
+          - type: tile
+            entity: input_boolean.emeya_demo_locked
+            name: Door lock · demo
+            tap_action:
+              action: toggle
+          - type: tile
+            entity: input_boolean.emeya_demo_climate
+            name: Climate · demo
+            tap_action:
+              action: toggle
+          - type: tile
+            entity: input_boolean.emeya_demo_plugged
+            name: Plug connection · demo
+            tap_action:
+              action: toggle
+          - type: tile
+            entity: input_number.emeya_demo_cabin_target
+            name: Cabin target
+      - type: entities
+        title: Charging planner · demo
+        entities:
+          - entity: input_number.emeya_demo_target
+            name: Target battery
+          - entity: sensor.emeya_demo_energy_required
+            name: Energy from grid
+          - entity: sensor.emeya_demo_charge_time
+            name: Estimated time
+          - entity: sensor.emeya_demo_charge_cost
+            name: Estimated cost
+          - entity: sensor.emeya_demo_overnight_battery
+            name: Predicted battery by end of window
+          - entity: binary_sensor.emeya_demo_target_achievable
+            name: Target fits window
+          - entity: input_select.emeya_demo_boost
+            name: Simulated Ohme boost status
+      - type: grid
+        title: Simulated charging controls
+        columns: 2
+        square: false
+        cards:
+          - type: button
+            name: Schedule boost (demo)
+            icon: mdi:clock-outline
+            tap_action:
+              action: perform-action
+              perform_action: script.emeya_demo_schedule_boost
+          - type: button
+            name: Start now (demo)
+            icon: mdi:play
+            tap_action:
+              action: perform-action
+              perform_action: script.emeya_demo_start_charge
+          - type: button
+            name: Cancel / stop (demo)
+            icon: mdi:stop
+            tap_action:
+              action: perform-action
+              perform_action: script.emeya_demo_stop_charge
+          - type: button
+            name: Advance 1 hour (demo)
+            icon: mdi:fast-forward
+            tap_action:
+              action: perform-action
+              perform_action: script.emeya_demo_advance_hour
+          - type: button
+            name: Drive 20 miles (demo)
+            icon: mdi:road-variant
+            tap_action:
+              action: perform-action
+              perform_action: script.emeya_demo_drive
+      - type: history-graph
+        title: Simulated battery · last 24 hours
+        hours_to_show: 24
+        entities:
+          - input_number.emeya_demo_battery
+      - type: entities
+        title: Adjustable simulation assumptions
+        entities:
+          - input_number.emeya_demo_battery
+          - input_number.emeya_demo_capacity
+          - input_number.emeya_demo_full_range
+          - input_number.emeya_demo_power
+          - input_number.emeya_demo_efficiency
+          - input_number.emeya_demo_rate
+          - input_number.emeya_demo_window
+          - input_select.emeya_demo_location

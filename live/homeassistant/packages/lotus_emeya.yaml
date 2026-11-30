@@ -1,0 +1,40 @@
+# Replace YOUR_VIN with the VIN segment actually observed in MQTT (case sensitive).
+# The four topic paths and charge-limit scale are from the lotus2mqtt README.
+# Range and odometer assume km, matching evcc's expected units; verify against the car.
+mqtt:
+  sensor:
+    - name: Lotus Emeya Battery
+      unique_id: lotus_emeya_battery_v1
+      default_entity_id: sensor.lotus_emeya_battery
+      state_topic: 'lotus/YOUR_VIN/additionalVehicleStatus/electricVehicleStatus/chargeLevel'
+      device_class: battery
+      unit_of_measurement: '%'
+      state_class: measurement
+      expire_after: 3600
+      value_template: '{{ value | float(default=none) }}'
+    - name: Lotus Emeya Range
+      unique_id: lotus_emeya_range_v1
+      default_entity_id: sensor.lotus_emeya_range
+      state_topic: 'lotus/YOUR_VIN/additionalVehicleStatus/electricVehicleStatus/distanceToEmptyOnBatteryOnly'
+      device_class: distance
+      unit_of_measurement: 'mi'
+      state_class: measurement
+      expire_after: 3600
+      value_template: '{{ (value | float * 0.621371) | round(0) if is_number(value) else none }}'
+    - name: Lotus Emeya Odometer
+      unique_id: lotus_emeya_odometer_v1
+      default_entity_id: sensor.lotus_emeya_odometer
+      state_topic: 'lotus/YOUR_VIN/additionalVehicleStatus/maintenanceStatus/odometer'
+      device_class: distance
+      unit_of_measurement: 'mi'
+      icon: mdi:counter
+      expire_after: 3600
+      value_template: '{{ (value | float * 0.621371) | round(0) if is_number(value) else none }}'
+    - name: Lotus Emeya Charge Limit
+      unique_id: lotus_emeya_charge_limit_v1
+      default_entity_id: sensor.lotus_emeya_charge_limit
+      state_topic: 'lotus/YOUR_VIN/soc/soc'
+      unit_of_measurement: '%'
+      icon: mdi:battery-charging-90
+      expire_after: 3600
+      value_template: '{{ (value | float * 0.1) | round(1) if is_number(value) else none }}'

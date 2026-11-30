@@ -1,0 +1,53 @@
+views:
+  - title: Lotus Emeya
+    path: emeya
+    icon: mdi:car-electric
+    type: masonry
+    cards:
+      - type: markdown
+        content: |
+          # LOTUS · EMEYA
+          Vehicle telemetry · read-only
+          {% if not has_value('sensor.lotus_emeya_battery') %}
+          **Battery data unavailable — check the Lotus bridge and MQTT.**
+          {% else %}
+          Battery report received by Home Assistant: {{ relative_time(states.sensor.lotus_emeya_battery.last_reported) }} ago.
+          {% endif %}
+          Cloud telemetry may be cached; this is not a vehicle-side timestamp.
+      - type: gauge
+        entity: sensor.lotus_emeya_battery
+        name: Battery charge
+        min: 0
+        max: 100
+        needle: true
+        severity:
+          green: 50
+          yellow: 20
+          red: 0
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: tile
+            entity: sensor.lotus_emeya_range
+            name: Remaining range
+            icon: mdi:map-marker-distance
+          - type: tile
+            entity: sensor.lotus_emeya_charge_limit
+            name: Charge limit
+          - type: tile
+            entity: sensor.lotus_emeya_odometer
+            name: Odometer
+          - type: tile
+            entity: sensor.lotus_emeya_battery
+            name: Battery
+      - type: history-graph
+        title: Battery · last 24 hours
+        hours_to_show: 24
+        entities:
+          - sensor.lotus_emeya_battery
+      - type: history-graph
+        title: Range · last 24 hours
+        hours_to_show: 24
+        entities:
+          - sensor.lotus_emeya_range

@@ -1,0 +1,257 @@
+# Standalone simulation only. No MQTT, external API, or real vehicle commands.
+input_number:
+  emeya_demo_battery:
+    name: Emeya demo battery
+    min: 0
+    max: 100
+    step: 1
+    initial: 64
+    unit_of_measurement: '%'
+    icon: mdi:battery
+    mode: box
+  emeya_demo_target:
+    name: Emeya demo charge target
+    min: 0
+    max: 100
+    step: 1
+    initial: 90
+    unit_of_measurement: '%'
+    mode: slider
+  emeya_demo_capacity:
+    name: Emeya demo usable battery capacity
+    min: 50
+    max: 150
+    step: 1
+    initial: 100
+    unit_of_measurement: kWh
+    mode: box
+  emeya_demo_power:
+    name: Emeya demo charger power
+    min: 1
+    max: 22
+    step: 0.1
+    initial: 7
+    unit_of_measurement: kW
+    mode: box
+  emeya_demo_efficiency:
+    name: Emeya demo charging efficiency
+    min: 50
+    max: 100
+    step: 1
+    initial: 90
+    unit_of_measurement: '%'
+    mode: box
+  emeya_demo_rate:
+    name: Emeya demo electricity rate
+    min: 0
+    max: 100
+    step: 0.1
+    initial: 8
+    unit_of_measurement: p/kWh
+    mode: box
+  emeya_demo_window:
+    name: Emeya demo overnight window
+    min: 1
+    max: 12
+    step: 0.5
+    initial: 6
+    unit_of_measurement: h
+    mode: box
+  emeya_demo_full_range:
+    name: Emeya demo full-charge range
+    min: 100
+    max: 500
+    step: 1
+    initial: 310
+    unit_of_measurement: mi
+    mode: box
+  emeya_demo_odometer:
+    name: Emeya demo mileage
+    min: 0
+    max: 500000
+    step: 1
+    initial: 4826
+    unit_of_measurement: mi
+    mode: box
+  emeya_demo_cabin_target:
+    name: Emeya demo cabin temperature
+    min: 16
+    max: 30
+    step: 0.5
+    initial: 21
+    unit_of_measurement: '°C'
+    mode: slider
+input_boolean:
+  emeya_demo_locked:
+    name: Emeya demo locked
+    initial: true
+    icon: mdi:lock
+  emeya_demo_climate:
+    name: Emeya demo climate
+    initial: false
+    icon: mdi:air-conditioner
+  emeya_demo_plugged:
+    name: Emeya demo plugged in
+    initial: true
+    icon: mdi:power-plug
+  emeya_demo_charging:
+    name: Emeya demo charging
+    initial: false
+    icon: mdi:ev-station
+input_select:
+  emeya_demo_location:
+    name: Emeya demo location
+    options: [Home, Away]
+    initial: Home
+    icon: mdi:map-marker
+  emeya_demo_boost:
+    name: Emeya demo Ohme boost
+    options: [Idle, Scheduled, Active]
+    initial: Idle
+    icon: mdi:flash
+
+template:
+  - sensor:
+      - name: Emeya Demo Range
+        unique_id: emeya_demo_range_v02
+        unit_of_measurement: mi
+        device_class: distance
+        state: "{{ (states('input_number.emeya_demo_full_range') | float(0) * states('input_number.emeya_demo_battery') | float(0) / 100) | round(0) | int }}"
+      - name: Emeya Demo Energy Required
+        unique_id: emeya_demo_energy_v02
+        unit_of_measurement: kWh
+        device_class: energy
+        state: >-
+          {% set gap = [0, states('input_number.emeya_demo_target') | float(0) - states('input_number.emeya_demo_battery') | float(0)] | max %}
+          {{ (gap / 100 * states('input_number.emeya_demo_capacity') | float(100) / (states('input_number.emeya_demo_efficiency') | float(90) / 100)) | round(2) }}
+      - name: Emeya Demo Charge Time
+        unique_id: emeya_demo_time_v02
+        unit_of_measurement: h
+        device_class: duration
+        state: "{{ (states('sensor.emeya_demo_energy_required') | float(0) / states('input_number.emeya_demo_power') | float(7)) | round(2) }}"
+      - name: Emeya Demo Charge Cost
+        unique_id: emeya_demo_cost_v02
+        unit_of_measurement: GBP
+        device_class: monetary
+        state: "{{ (states('sensor.emeya_demo_energy_required') | float(0) * states('input_number.emeya_demo_rate') | float(8) / 100) | round(2) }}"
+      - name: Emeya Demo Overnight Battery
+        unique_id: emeya_demo_overnight_v02
+        unit_of_measurement: '%'
+        icon: mdi:battery-clock
+        state: >-
+          {% set soc = states('input_number.emeya_demo_battery') | float(0) %}
+          {% set target = states('input_number.emeya_demo_target') | float(90) %}
+          {% set gain = states('input_number.emeya_demo_power') | float(7) * states('input_number.emeya_demo_window') | float(6) * states('input_number.emeya_demo_efficiency') | float(90) / states('input_number.emeya_demo_capacity') | float(100) %}
+          {{ [soc, [100, target, soc + gain] | min] | max | round(1) }}
+      - name: Emeya Demo Charging Status
+        unique_id: emeya_demo_status_v02
+        icon: mdi:ev-station
+        state: >-
+          {% if not is_state('input_boolean.emeya_demo_plugged','on') %} Unplugged
+          {% elif is_state('input_boolean.emeya_demo_charging','on') %} Charging
+          {% elif is_state('input_select.emeya_demo_boost','Scheduled') %} Scheduled
+          {% else %} Connected · idle
+          {% endif %}
+  - binary_sensor:
+      - name: Emeya Demo Target Achievable
+        unique_id: emeya_demo_achievable_v02
+        state: "{{ states('sensor.emeya_demo_charge_time') | float(999) <= states('input_number.emeya_demo_window') | float(6) }}"
+
+script:
+  emeya_demo_start_charge:
+    alias: Emeya demo start charging
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: input_boolean.emeya_demo_plugged
+        state: 'on'
+      - condition: template
+        value_template: "{{ states('input_number.emeya_demo_battery') | float(0) < states('input_number.emeya_demo_target') | float(90) }}"
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.emeya_demo_charging
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.emeya_demo_boost
+        data:
+          option: Active
+  emeya_demo_stop_charge:
+    alias: Emeya demo stop charging or cancel boost
+    mode: restart
+    sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.emeya_demo_charging
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.emeya_demo_boost
+        data:
+          option: Idle
+  emeya_demo_schedule_boost:
+    alias: Emeya demo schedule overnight boost
+    mode: restart
+    sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.emeya_demo_charging
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.emeya_demo_boost
+        data:
+          option: Scheduled
+  emeya_demo_advance_hour:
+    alias: Emeya demo simulate one charging hour
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: input_boolean.emeya_demo_charging
+        state: 'on'
+      - condition: state
+        entity_id: input_boolean.emeya_demo_plugged
+        state: 'on'
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.emeya_demo_battery
+        data:
+          value: >-
+            {% set soc = states('input_number.emeya_demo_battery') | float(0) %}
+            {% set target = states('input_number.emeya_demo_target') | float(90) %}
+            {% set gain = states('input_number.emeya_demo_power') | float(7) * states('input_number.emeya_demo_efficiency') | float(90) / states('input_number.emeya_demo_capacity') | float(100) %}
+            {{ [soc, [100, target, soc + gain | round(0)] | min] | max }}
+  emeya_demo_drive:
+    alias: Emeya demo simulate 20-mile journey
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: input_boolean.emeya_demo_plugged
+        state: 'off'
+      - condition: template
+        value_template: "{{ states('input_number.emeya_demo_battery') | float(0) >= (2000 / states('input_number.emeya_demo_full_range') | float(310)) | round(0, 'ceil') }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.emeya_demo_battery
+        data:
+          value: "{{ [0, states('input_number.emeya_demo_battery') | float(0) - (2000 / states('input_number.emeya_demo_full_range') | float(310)) | round(0, 'ceil')] | max }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.emeya_demo_odometer
+        data:
+          value: "{{ [500000, states('input_number.emeya_demo_odometer') | int(0) + 20] | min }}"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.emeya_demo_location
+        data:
+          option: Away
+
+automation:
+  - id: emeya_demo_stop_when_unplugged_or_at_target
+    alias: Emeya demo stop when unplugged or at target
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.emeya_demo_plugged
+        to: 'off'
+      - trigger: template
+        value_template: "{{ states('input_number.emeya_demo_battery') | float(0) >= states('input_number.emeya_demo_target') | float(90) }}"
+    actions:
+      - action: script.emeya_demo_stop_charge

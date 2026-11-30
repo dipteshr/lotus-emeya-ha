@@ -5,6 +5,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from .api import LotusClient, LotusError, AuthError, load_material
 
+def make_account_client(hass, token=""):
+    return LotusClient(async_get_clientsession(hass),token)
+
 async def make_client(hass, token=""):
     context,key = await hass.async_add_executor_job(load_material,hass.config.path("lotus_emeya_tls"))
     return LotusClient(async_get_clientsession(hass),token,context,key)

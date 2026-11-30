@@ -63,7 +63,7 @@ def parse_telemetry(data):
             "odometer": round(odometer * 0.621371, 1) if odometer is not None else None}
 
 class LotusClient:
-    def __init__(self, session, token, context, key):
+    def __init__(self, session, token="", context=None, key=None):
         self.session, self.token, self.context, self.key = session, token, context, key
         self.access_token = self.user_id = None
         self.expires = 0
@@ -75,6 +75,8 @@ class LotusClient:
         url = (VEHICLE if vehicle else ACCOUNT) + path + ("?" + query if query else "")
         headers = {"Content-Type": "application/json"} if payload is not None else {}
         if vehicle:
+            if self.context is None or not self.key:
+                raise MaterialError("Authorized vehicle API credentials required")
             nonce, timestamp = str(uuid4()), str(time.time_ns() // 1000000)
             accept = "application/json;responseformat=3"
             checksum = base64.b64encode(hashlib.md5(body, usedforsecurity=False).digest()).decode()
@@ -123,6 +125,10 @@ class LotusClient:
             raise AuthError("No account session")
         self.token = data["token"]
         return self.token
+
+    async def check_account(self):
+        await self.request("GET", "/cidpsso/user/v3/info")
+        return await self.cars()
 
     async def cars(self):
         data = await self.request("GET", "/cidpcar/vehicleOwner/v3/controlCars")

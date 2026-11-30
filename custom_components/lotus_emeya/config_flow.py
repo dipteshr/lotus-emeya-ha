@@ -4,7 +4,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 from .api import LotusError, AuthError, MaterialError
-from .coordinator import make_client
+from .coordinator import make_client, make_account_client
 
 def token_schema():
     return vol.Schema({vol.Required("account_token"):TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))})
@@ -21,13 +21,16 @@ class LotusEmeyaConfigFlow(config_entries.ConfigFlow,domain="lotus_emeya"):
 
     async def async_step_user(self,user_input=None):
         if user_input is not None:
-            if user_input["mode"] == "live":
+            self._mode=user_input["mode"]
+            if self._mode == "account":
+                return await self.async_step_email()
+            if self._mode == "live":
                 return await self.async_step_method()
             await self.async_set_unique_id("lotus_emeya_demo")
             self._abort_if_unique_id_configured()
             return self.async_create_entry(title="Lotus Emeya Demo",data={"mode":"demo"})
         return self.async_show_form(step_id="user",data_schema=vol.Schema({
-            vol.Required("mode",default="demo"):vol.In({"demo":"Demo","live":"Live (experimental)"})}))
+            vol.Required("mode",default="demo"):vol.In({"demo":"Demo","account":"Test Lotus account (email code)","live":"Live (experimental)"})}))
 
     async def async_step_method(self,user_input=None):
         if user_input is not None:
@@ -56,7 +59,8 @@ class LotusEmeyaConfigFlow(config_entries.ConfigFlow,domain="lotus_emeya"):
                 keys=("lot_number","captcha_output","pass_token","gen_time")
                 if not isinstance(challenge,dict) or not all(isinstance(challenge.get(k),str) and challenge[k] for k in keys):
                     raise ValueError()
-                self._client=await make_client(self.hass)
+                self._client=(make_account_client(self.hass) if self._mode=="account"
+                              else await make_client(self.hass))
                 self._email=user_input["email"]
                 self._country=user_input["country"]
                 self._area=user_input["area"]
@@ -75,7 +79,13 @@ class LotusEmeyaConfigFlow(config_entries.ConfigFlow,domain="lotus_emeya"):
         errors={}
         if user_input is not None:
             try:
-                await self._client.login(self._email,user_input["code"],self._country,self._area)
+                await self._client.login(self._email,user_input["code"].strip(),self._country,self._area)
+                if self._mode=="account":
+                    try:
+                        cars=await self._client.check_account()
+                        return self.async_abort(reason="account_test_success",description_placeholders={"count":str(len(set(cars)))})
+                    finally:
+                        self._client.token=""
                 self._cars=await self._client.cars()
                 if self._cars:
                     return await self.async_step_vehicle()

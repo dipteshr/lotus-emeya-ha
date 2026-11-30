@@ -5,7 +5,8 @@
         "title": "Lotus Emeya",
         "data": {
           "mode": "Connection mode"
-        }
+        },
+        "description": "Demo requires no account. Test Lotus account verifies email login and counts linked vehicles without saving a token or requiring vehicle API credentials. Live is experimental."
       },
       "method": {
         "title": "Experimental live connection",
@@ -22,7 +23,7 @@
       },
       "email": {
         "title": "Email verification",
-        "description": "Requires a manually completed, legitimate CAPTCHA result from the Lotus authentication flow. No challenge bypass or extraction is provided.",
+        "description": "Complete a legitimate CAPTCHA first. See the account test instructions in the repository for the reference helper. Paste its result here, not into chat. Never enter your email or code into a third-party CAPTCHA helper.",
         "data": {
           "email": "Email",
           "country": "Country code",
@@ -58,7 +59,8 @@
     },
     "abort": {
       "already_configured": "Already configured.",
-      "reauth_successful": "Session renewed."
+      "reauth_successful": "Session renewed.",
+      "account_test_success": "Lotus account authentication and vehicle discovery succeeded. Linked vehicles: {count}. No session token was saved and no integration was created."
     }
   }
 }

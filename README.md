@@ -1,18 +1,23 @@
 # Lotus Emeya for Home Assistant
 
-Version 0.2 — demo-first development.
+**v0.3.0 — native demo integration, experimental.** No real vehicle or charger commands. Not affiliated with Lotus.
 
-- [Demo dashboard and simulation](demo/README.md): no car, Lotus account, MQTT or HACS required.
-- [Experimental live bridge](live/README.md): read-only Lotus2MQTT prototype, not validated on Emeya.
+## HACS custom repository
+1. Repository must be public for normal HACS installation.
+2. In Home Assistant, open HACS, then the three-dot menu > Custom repositories.
+3. Add `https://github.com/dipteshr/lotus-emeya-ha` with category Integration.
+4. Find Lotus Emeya and download the integration. If HACS offers the default branch rather than a release, select it.
+5. Restart Home Assistant.
+6. Settings > Devices & services > Add integration > Lotus Emeya. Submit the demo setup form.
+7. Open the created device and add its entities to a new dashboard using the UI.
 
-The demo and live bridge use separate entity IDs. Never put Lotus credentials, VIN, MQTT credentials, tokens or configuration containing secrets into GitHub. The demo never sends commands to a vehicle or charger.
+The simulation exposes battery, range, mileage, charging target and estimates, simulated lock/climate/plug switches, charge/drive buttons and a target-achievable indicator. Values reset on reload. Scheduled boost is a status only; advance-hour is manual. All controls are local simulations.
+
+## Earlier prototypes
+- [Standalone YAML demo](demo/README.md): optional separate implementation; not needed for native demo. Its dashboard YAML targets its own entity IDs, not the HACS integration.
+- [Experimental Lotus2MQTT bridge](live/README.md): separate read-only prototype, not verified on Emeya.
 
 ## Roadmap
-1. Test the demo in Home Assistant.
-2. On delivery, register the Emeya in Lotus Cars and verify live telemetry and authentication.
-3. Map live sensors and verify units and freshness.
-4. Validate supported vehicle controls individually.
-5. Integrate Ohme charging, target calculation, overnight scheduling and notifications.
-6. Evaluate HACS packaging and releases.
+Native dashboard, live authentication and telemetry, verified remote controls, Ohme integration and releases.
 
-Live features and HACS support are not yet implemented or verified.
+Do not commit credentials, VIN, private vehicle location, or tokens. Live mode, dashboard auto-installation, HACS runtime validation and official Lotus connectivity are not implemented or verified. 

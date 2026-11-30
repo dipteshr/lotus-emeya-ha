@@ -1,0 +1,14 @@
+{
+  "domain": "lotus_emeya",
+  "name": "Lotus Emeya",
+  "version": "0.3.0",
+  "config_flow": true,
+  "documentation": "https://github.com/dipteshr/lotus-emeya-ha",
+  "issue_tracker": "https://github.com/dipteshr/lotus-emeya-ha/issues",
+  "codeowners": [
+    "@dipteshr"
+  ],
+  "iot_class": "local_push",
+  "integration_type": "device",
+  "requirements": []
+}

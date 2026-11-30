@@ -1,7 +1,7 @@
 {
   "domain": "lotus_emeya",
   "name": "Lotus Emeya",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "config_flow": true,
   "documentation": "https://github.com/dipteshr/lotus-emeya-ha",
   "issue_tracker": "https://github.com/dipteshr/lotus-emeya-ha/issues",

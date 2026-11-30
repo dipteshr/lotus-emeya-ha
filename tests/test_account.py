@@ -18,3 +18,24 @@ class AccountTest(unittest.IsolatedAsyncioTestCase):
         client=api.LotusClient(None)
         with self.assertRaises(api.MaterialError):
             await client.request("GET","/test",vehicle=True)
+
+    async def test_verified_empty_list(self):
+        client=api.LotusClient(None,"example-test-token")
+        client.request=AsyncMock(side_effect=[{},[]])
+        self.assertEqual(await client.account_test(),0)
+
+    async def test_verified_discovery_error(self):
+        client=api.LotusClient(None,"example-test-token")
+        client.request=AsyncMock(side_effect=[{},api.LotusError("No vehicle")])
+        self.assertIsNone(await client.account_test())
+
+    async def test_verified_discovery_null(self):
+        client=api.LotusClient(None,"example-test-token")
+        client.request=AsyncMock(side_effect=[{},None])
+        self.assertIsNone(await client.account_test())
+
+    async def test_failed_profile_not_success(self):
+        client=api.LotusClient(None,"example-test-token")
+        client.request=AsyncMock(side_effect=api.AuthError("Rejected"))
+        with self.assertRaises(api.AuthError):
+            await client.account_test()

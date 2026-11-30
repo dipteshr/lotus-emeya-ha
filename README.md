@@ -1,6 +1,6 @@
 # Lotus Emeya for Home Assistant
 
-**v0.4.1 — demo and experimental direct EU/UK API connection.** No live commands or charging management. Not affiliated with Lotus.
+**v0.4.2 — demo and experimental direct EU/UK API connection.** No live commands or charging management. Not affiliated with Lotus.
 
 ## Install
 Add https://github.com/dipteshr/lotus-emeya-ha as an Integration in HACS > Custom repositories, download the default branch if no release exists, restart Home Assistant, then Settings > Devices & services > Add integration > Lotus Emeya.

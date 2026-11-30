@@ -82,8 +82,12 @@ class LotusEmeyaConfigFlow(config_entries.ConfigFlow,domain="lotus_emeya"):
                 await self._client.login(self._email,user_input["code"].strip(),self._country,self._area)
                 if self._mode=="account":
                     try:
-                        cars=await self._client.check_account()
-                        return self.async_abort(reason="account_test_success",description_placeholders={"count":str(len(set(cars)))})
+                        count=await self._client.account_test()
+                        if count is None:
+                            return self.async_abort(reason="account_verified_discovery_unavailable")
+                        if count == 0:
+                            return self.async_abort(reason="account_verified_no_vehicles")
+                        return self.async_abort(reason="account_test_success",description_placeholders={"count":str(count)})
                     finally:
                         self._client.token=""
                 self._cars=await self._client.cars()

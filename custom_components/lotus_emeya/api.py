@@ -126,9 +126,22 @@ class LotusClient:
         self.token = data["token"]
         return self.token
 
-    async def check_account(self):
+    async def verify_account(self):
         await self.request("GET", "/cidpsso/user/v3/info")
+
+    async def check_account(self):
+        await self.verify_account()
         return await self.cars()
+
+    async def account_test(self):
+        """Separate verified account access from optional vehicle discovery."""
+        await self.verify_account()
+        try:
+            return len(set(await self.cars()))
+        except LotusError:
+            # The profile endpoint succeeded. Do not infer zero vehicles
+            # from an error or an unexpected discovery response.
+            return None
 
     async def cars(self):
         data = await self.request("GET", "/cidpcar/vehicleOwner/v3/controlCars")

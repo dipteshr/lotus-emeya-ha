@@ -60,7 +60,9 @@
     "abort": {
       "already_configured": "Already configured.",
       "reauth_successful": "Session renewed.",
-      "account_test_success": "Lotus account authentication and vehicle discovery succeeded. Linked vehicles: {count}. No session token was saved and no integration was created."
+      "account_test_success": "Lotus account authentication and vehicle discovery succeeded. Linked vehicles: {count}. No session token was saved and no integration was created.",
+      "account_verified_discovery_unavailable": "Account login verified successfully. Vehicle discovery did not return a usable list. This can occur before delivery. No session token was saved; no integration was created.",
+      "account_verified_no_vehicles": "Account login verified successfully. No vehicles are linked yet. This is expected before delivery. No session token was saved; no integration was created."
     }
   }
 }

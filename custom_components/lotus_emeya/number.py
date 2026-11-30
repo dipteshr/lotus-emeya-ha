@@ -2,11 +2,9 @@ from homeassistant.components.number import NumberEntity
 from .entity import EmeyaEntity
 
 SPECS = [
-    ("battery","Set battery",0,100,1,"%"),("target","Charge target",0,100,1,"%"),
-    ("capacity","Usable battery capacity",50,150,1,"kWh"),
-    ("power","Charger power",1,22,0.1,"kW"),("efficiency","Charging efficiency",50,100,1,"%"),
-    ("rate","Electricity rate",0,100,0.1,"p/kWh"),("window","Overnight window",1,12,0.5,"h"),
-    ("full_range","Full battery range",100,500,1,"mi"),("cabin_target","Cabin target",16,30,0.5,"°C"),
+    ("battery","Set battery",0,100,1,"%"),
+    ("full_range","Full battery range",100,500,1,"mi"),
+    ("cabin_target","Cabin target",16,30,0.5,"°C"),
 ]
 
 async def async_setup_entry(hass, entry, async_add_entities):

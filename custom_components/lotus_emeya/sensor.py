@@ -2,10 +2,9 @@ from homeassistant.components.sensor import SensorEntity
 from .entity import EmeyaEntity
 
 SPECS = [
-    ("battery","Battery","%","battery"),("range","Remaining range","mi","distance"),
-    ("odometer","Odometer","mi","distance"),("energy","Energy required","kWh","energy"),
-    ("hours","Charge time","h","duration"),("cost","Charge cost","GBP","monetary"),
-    ("overnight","Overnight battery","%",None),("boost","Boost status",None,None),
+    ("battery","Battery","%","battery"),
+    ("range","Remaining range","mi","distance"),
+    ("odometer","Odometer","mi","distance"),
 ]
 
 async def async_setup_entry(hass, entry, async_add_entities):

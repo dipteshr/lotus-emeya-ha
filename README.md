@@ -1,6 +1,6 @@
 # Lotus Emeya for Home Assistant
 
-**v0.3.0 — native demo integration, experimental.** No real vehicle or charger commands. Not affiliated with Lotus.
+**v0.3.1 — native vehicle-only demo integration, experimental.** Charging is managed separately by Ohme. No real vehicle or charger commands. Not affiliated with Lotus.
 
 ## HACS custom repository
 1. Repository must be public for normal HACS installation.
@@ -11,13 +11,16 @@
 6. Settings > Devices & services > Add integration > Lotus Emeya. Submit the demo setup form.
 7. Open the created device and add its entities to a new dashboard using the UI.
 
-The simulation exposes battery, range, mileage, charging target and estimates, simulated lock/climate/plug switches, charge/drive buttons and a target-achievable indicator. Values reset on reload. Scheduled boost is a status only; advance-hour is manual. All controls are local simulations.
+## Vehicle-only scope
+The nine native demo entities cover battery percentage, range, mileage, editable simulated battery/full range, cabin target, simulated lock/climate switches and a simulated journey button. Values reset on reload. All controls are local simulations.
 
-## Earlier prototypes
-- [Standalone YAML demo](demo/README.md): optional separate implementation; not needed for native demo. Its dashboard YAML targets its own entity IDs, not the HACS integration.
-- [Experimental Lotus2MQTT bridge](live/README.md): separate read-only prototype, not verified on Emeya.
+Charging targets, scheduling, rates, cost and duration estimates, boost, plug controls and charging status have been removed from the native integration. Existing Ohme entities and automations are untouched. On upgrade from v0.3.0 the integration removes its own obsolete entity registry entries. Remove any old charging cards or automation references to those entities manually.
+
+## Earlier prototypes (historical, not installed by HACS)
+- [Standalone YAML demo](demo/README.md): archived earlier prototype containing obsolete charging features; do not install alongside the native integration.
+- [Experimental Lotus2MQTT bridge](live/README.md): historical read-only prototype, not verified on Emeya; contains a charge-limit reading that is outside the current native integration scope.
 
 ## Roadmap
-Native dashboard, live authentication and telemetry, verified remote controls, Ohme integration and releases.
+Native dashboard, live authentication and telemetry, GPS, tyre pressures, and verified remote vehicle controls. No duplicate charging management.
 
-Do not commit credentials, VIN, private vehicle location, or tokens. Live mode, dashboard auto-installation, HACS runtime validation and official Lotus connectivity are not implemented or verified. 
+Do not commit credentials, VIN, private vehicle location, or tokens. Live mode, dashboard auto-installation, HACS runtime validation and official Lotus connectivity are not implemented or verified.

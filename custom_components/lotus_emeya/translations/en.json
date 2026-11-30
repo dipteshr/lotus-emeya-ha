@@ -2,12 +2,63 @@
   "config": {
     "step": {
       "user": {
-        "title": "Lotus Emeya demo",
-        "description": "Creates a simulated vehicle. No Lotus or Ohme commands. Values reset on reload."
+        "title": "Lotus Emeya",
+        "data": {
+          "mode": "Connection mode"
+        }
+      },
+      "method": {
+        "title": "Experimental live connection",
+        "description": "Requires authorized local TLS and signing files. Read the repository instructions.",
+        "data": {
+          "method": "Authentication method"
+        }
+      },
+      "token": {
+        "title": "Authorized session",
+        "data": {
+          "account_token": "Lotus account session token"
+        }
+      },
+      "email": {
+        "title": "Email verification",
+        "description": "Requires a manually completed, legitimate CAPTCHA result from the Lotus authentication flow. No challenge bypass or extraction is provided.",
+        "data": {
+          "email": "Email",
+          "country": "Country code",
+          "area": "Calling code",
+          "captcha_result": "CAPTCHA result JSON"
+        }
+      },
+      "code": {
+        "title": "Email verification code",
+        "data": {
+          "code": "Code"
+        }
+      },
+      "vehicle": {
+        "title": "Select vehicle",
+        "data": {
+          "vin": "Vehicle"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renew session",
+        "data": {
+          "account_token": "New authorized account session token"
+        }
       }
     },
+    "error": {
+      "missing_material": "Authorized TLS or signing files missing or invalid.",
+      "invalid_auth": "Lotus session rejected.",
+      "cannot_connect": "Cannot retrieve Lotus data.",
+      "no_vehicles": "No matching linked vehicles.",
+      "invalid_captcha": "Invalid CAPTCHA result JSON."
+    },
     "abort": {
-      "already_configured": "The demo vehicle is already configured."
+      "already_configured": "Already configured.",
+      "reauth_successful": "Session renewed."
     }
   }
 }

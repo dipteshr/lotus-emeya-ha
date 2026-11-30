@@ -5,3 +5,8 @@ secrets.yaml
 .env.*
 *.log
 __pycache__/
+lotus_emeya_tls/
+*.pem
+*.key
+*.p12
+*.pfx
